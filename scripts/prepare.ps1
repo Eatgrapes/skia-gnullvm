@@ -45,4 +45,12 @@ $archive = Join-Path $build 'skia.tar.gz'
 curl.exe -fsSL --retry 3 "https://codeload.github.com/rust-skia/skia/tar.gz/$revision" -o $archive
 tar.exe -xzf $archive --strip-components=1 -C $source
 git -C $bindings apply --ignore-whitespace "$root/skia-bindings-gnullvm.patch"
-git -C $source apply --ignore-whitespace "$root/skia-mingw.patch"
+$patch = Get-Content -LiteralPath "$root/skia-mingw.patch" -Raw
+if (Test-Path -LiteralPath "$source/include/private/base/SkAttributes.h") {
+    $patch = $patch.Replace('include/private/SkAttributes.h', 'include/private/base/SkAttributes.h')
+}
+$exclude = @()
+if (-not (Select-String -LiteralPath "$source/src/ports/SkTypeface_win_dw.cpp" -SimpleMatch 'factory3->CreateFontFaceReference(' -Quiet)) {
+    $exclude = @('--exclude=*SkTypeface_win_dw.cpp')
+}
+$patch | git -C $source apply --ignore-whitespace @exclude -
