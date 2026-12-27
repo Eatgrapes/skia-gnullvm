@@ -397,8 +397,8 @@
          cflags += [ "/w" ]
        } else {
          cflags += [ "-w" ]
---- a/include/private/base/SkAttributes.h
-+++ b/include/private/base/SkAttributes.h
+--- a/include/private/SkAttributes.h
++++ b/include/private/SkAttributes.h
 @@ -24,7 +24,7 @@
   *     SK_ALWAYS_INLINE void someMethod() { ... }   // should always be inlined
   */
@@ -510,3 +510,35 @@
           "Cannot get glyph image formats.");
      if (!(imageFormats & DWRITE_GLYPH_IMAGE_FORMATS_SVG)) {
          return false;
+--- a/src/ports/SkTypeface_win_dw.cpp
++++ b/src/ports/SkTypeface_win_dw.cpp
+@@ -1230,3 +1230,3 @@
+     SkTScopedComPtr<IDWriteFontFaceReference> fontFaceReference;
+-    HRN(factory3->CreateFontFaceReference(
++    HRN(factory3->CreateFontFaceReference_(
+             fontFile.get(), ttcIndex, simulations, &fontFaceReference));
+--- a/src/gpu/vk/vulkanmemoryallocator/BUILD.gn
++++ b/src/gpu/vk/vulkanmemoryallocator/BUILD.gn
+@@ -33,5 +33,5 @@
+   # Warnings are just noise if we're not maintaining the code.
+-  if (is_win) {
++  if (is_msvc) {
+     cflags = [ "/w" ]
+   } else {
+     cflags = [ "-w" ]
+--- a/gn/portable/BUILD.gn
++++ b/gn/portable/BUILD.gn
+@@ -6,5 +6,5 @@
+ config("add_exceptions") {
+-  if (is_win) {
++  if (is_msvc) {
+     cflags_cc = [ "/EHsc" ]
+   } else {
+     cflags_cc = [ "-fexceptions" ]
+@@ -14,5 +14,5 @@
+ config("add_rtti") {
+-  if (is_win) {
++  if (is_msvc) {
+     cflags_cc = [ "/GR" ]
+   } else {
+     cflags_cc = [ "-frtti" ]

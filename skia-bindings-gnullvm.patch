@@ -1,19 +1,6 @@
 --- a/build_support/platform/windows.rs
 +++ b/build_support/platform/windows.rs
-@@ -81,8 +81,11 @@
-         false
-     }
- 
--    fn gn_args(&self, _config: &BuildConfiguration, builder: &mut GnArgsBuilder) {
-+    fn gn_args(&self, config: &BuildConfiguration, builder: &mut GnArgsBuilder) {
-         builder.target_os_and_default_cpu("win");
-+        if config.target.abi.as_deref() == Some("gnullvm") {
-+            builder.target(Some("x86_64-w64-windows-gnu".to_string()));
-+        }
-     }
- 
-     fn link_libraries(&self, features: &Features) -> Vec<String> {
-@@ -204,6 +207,10 @@
+@@ -221,6 +221,10 @@
  }
  
  fn specific_target(target: &Target) -> Option<&'static str> {
@@ -24,3 +11,22 @@
      if target.vendor == "win7" {
          if target.architecture == "x86_64" {
              return Some("x86_64-pc-windows-msvc");
+--- a/build_support/cargo.rs
++++ b/build_support/cargo.rs
+@@ -83,7 +83,7 @@
+     /// Convert a library name to a filename.
+     pub fn library_to_filename(&self, name: impl AsRef<str>) -> PathBuf {
+         let name = name.as_ref();
+-        if self.is_windows() {
++        if self.is_windows() && self.abi.as_deref() != Some("gnullvm") {
+             format!("{name}.lib").into()
+         } else {
+             format!("lib{name}.a").into()
+--- a/build_support/platform.rs
++++ b/build_support/platform.rs
+@@ -249,2 +249,5 @@
+     pub fn into_gn_args(mut self) -> Vec<(String, String)> {
++        if self.target_str.as_deref() == Some("x86_64-pc-windows-gnullvm") {
++            self.target(Some("x86_64-w64-windows-gnu".to_string()));
++        }
+         let mut asmflags = Vec::new();
