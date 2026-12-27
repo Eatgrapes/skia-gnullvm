@@ -107,7 +107,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           python scripts/package.py --package .build/staging/skia-binaries --llvm-mingw $env:LLVM_MINGW_ROOT --output dist
           $key = Get-Content -LiteralPath .build/staging/skia-binaries/key.txt
-          "key=$key" >> $env:GITHUB_OUTPUT
+          "revision=$($key.Substring(0, 12))" >> $env:GITHUB_OUTPUT
           "* Cache key ``$key``" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Verify linking and execution using only the packaged cache
@@ -161,7 +161,7 @@ jobs:
       - name: Upload verified Skia binaries
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: skia-${{ env.SKIA_VERSION }}-${{ steps.package.outputs.key }}
+          name: skia-${{ env.SKIA_VERSION }}-${{ steps.package.outputs.revision }}-${{ inputs.profile }}
           path: |
             dist/*/*.tar.gz
             dist/*/*.sha256
